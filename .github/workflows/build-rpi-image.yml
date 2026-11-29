@@ -41,6 +41,9 @@ jobs:
           pi-gen-version: arm64
           timezone: Etc/UTC
 
+          verbose-output: false
+
+
           enable-ssh: 1
           increase-runner-disk-size: true
           disable-first-boot-user-rename: 1
