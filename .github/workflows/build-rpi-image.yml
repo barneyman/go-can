@@ -31,20 +31,20 @@ jobs:
         with:
           image-name: rpi
           hostname: gocan
-          docker-opts: "-e SSID1=${{ secrets.SSID1 }} -e SSID2=${{ secrets.SSID2 }} -e PSK1=${{ secrets.PSK1 }} -e PSK2=${{ secrets.PSK2 }}"
+          #docker-opts: "-e SSID1=${{ secrets.SSID1 }} -e SSID2=${{ secrets.SSID2 }} -e PSK1=${{ secrets.PSK1 }} -e PSK2=${{ secrets.PSK2 }}"
 
           release: trixie
           stage-list: stage0 stage1 stage2 ./image-stage
 
           enable-cloud-init: 0
-          pi-gen-version: arm64
+          #pi-gen-version: arm64
           timezone: Etc/UTC
 
           verbose-output: false
 
 
           enable-ssh: 1
-          increase-runner-disk-size: true
+          #increase-runner-disk-size: true
           disable-first-boot-user-rename: 1
 
           # sparse file support
