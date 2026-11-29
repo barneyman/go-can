@@ -59,6 +59,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+
+      - name: Extract and upload pi-gen build logs on failure 
+        if: failure()
+        run: |
+          mkdir -p pigen-logs
+          # Copy logs from the local work directory if present
+          find pi-gen/work -name "*.log" -exec cp --parents {} pigen-logs/ \; 2>/dev/null || true
+          # Also extract logs from the Docker container if pi-gen ran inside Docker
+          docker cp pigen_work:/pi-gen/work/. pigen-logs/docker-work/ 2>/dev/null || true
+          find pigen-logs/docker-work -mindepth 2 -maxdepth 2 ! -name "*.log" -exec rm -rf {} + 2>/dev/null || true
+
+
       - name: Upload build logs
         if: failure()
         uses: actions/upload-artifact@v4
