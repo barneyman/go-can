@@ -25,11 +25,21 @@ jobs:
             -trimpath -ldflags="-s -w" \
             -o image-stage/01-go-can/files/usr/local/bin/go-can .
 
+      - name: Validate image password secret
+        env:
+          RPI_USER_PWD: ${{ secrets.RPI_USER_PWD }}
+        run: |
+          if [ -z "$RPI_USER_PWD" ]; then
+            echo "::error::The RPI_USER_PWD secret is required when first-boot user rename is disabled."
+            exit 1
+          fi
+
       - name: Build Debian image
         id: image
         uses: usimd/pi-gen-action@v2
         with:
           image-name: rpi
+          password: ${{ secrets.RPI_USER_PWD }}
           hostname: gocan
           docker-opts: "-e SSID1=${{ secrets.SSID1 }} -e SSID2=${{ secrets.SSID2 }} -e PSK1=${{ secrets.PSK1 }} -e PSK2=${{ secrets.PSK2 }}"
 
@@ -41,7 +51,6 @@ jobs:
           pi-gen-version: arm64
           timezone: Etc/UTC
 
-          verbose-output: true
           enable-ssh: 1
           increase-runner-disk-size: true
           disable-first-boot-user-rename: 1
