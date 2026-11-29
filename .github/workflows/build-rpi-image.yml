@@ -58,3 +58,11 @@ jobs:
           path: ${{ steps.image.outputs.image-path }}
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pi-gen-failure-logs
+          path: pigen-logs/
+          if-no-files-found: ignore          
