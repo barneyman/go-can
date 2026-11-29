@@ -2,6 +2,7 @@ name: Build Raspberry Pi image
 
 on:
   push:
+  workflow_dispatch:
 
 permissions:
   contents: read
