@@ -28,7 +28,7 @@ func (app *App) Init() error {
 
 	// use some criteria to decide what power handling we are going to use
 	if os.Getenv("POWER") == "rpi" {
-		app.power = Power.NewRPICarPiHatPower(time.Minute, time.Second*5)
+		app.power = Power.NewRPICarPiHatPower(time.Second*15, time.Second*5)
 	} else {
 		app.power = Power.NewNormalPower()
 	}
@@ -46,9 +46,12 @@ func (app *App) Init() error {
 
 	namedDst := os.Getenv("CANDEST")
 
+	var destMeta string
+
 	switch namedDst {
 	case "archive":
 		canbusdstType = canbus.CbmDstarchive
+		destMeta = os.Getenv("ARCHIVE_DIR")
 	case "null":
 		canbusdstType = canbus.CbmDstNull
 	default:
@@ -75,7 +78,7 @@ func (app *App) Init() error {
 		return errors.New("no CANSRC requested")
 	}
 
-	err = app.canbus.Init(canbussrcType, canbusdstType, nil, nil)
+	err = app.canbus.Init(canbussrcType, canbusdstType, nil, destMeta)
 	if err != nil {
 		return err
 	}

@@ -23,6 +23,11 @@ func New() (*CanbusnullData, error) {
 func (cs *CanbusnullData) SetListenOnly(listenOnly bool) {
 }
 
+func (cs *CanbusnullData) Init(meta any) error {
+	// not implemented for null
+	return nil
+}
+
 func (cs CanbusnullData) BindDefault() error {
 
 	return nil

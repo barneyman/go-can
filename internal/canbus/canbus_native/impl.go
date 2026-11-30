@@ -36,6 +36,11 @@ func (cs *CanbusnativeData) SetListenOnly(listenOnly bool) {
 
 }
 
+func (cs *CanbusnativeData) Init(meta any) error {
+	// not implemented for native
+	return nil
+}
+
 func (cs *CanbusnativeData) Bind(name string) error {
 
 	if cs.sock == nil {

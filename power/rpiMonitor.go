@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/barneyman/go-rpio/v4"
@@ -55,6 +56,7 @@ func (rm *RPICarPiHatPower) Init() error {
 
 	// read ignition, if it's off we should fail, this is probably a bench test
 	if rm.ignitionPin.Read() != rpio.High {
+		rm.Close()
 		return errors.New("ignition is off, expected it to be on")
 	}
 
@@ -139,5 +141,11 @@ func (rm *RPICarPiHatPower) Run(ctx context.Context, wg *sync.WaitGroup) {
 }
 
 func (rm *RPICarPiHatPower) Close() error {
-	return rpio.Close()
+
+	rpio.Close()
+
+	syscall.Sync()
+	syscall.Reboot(syscall.LINUX_REBOOT_CMD_POWER_OFF)
+
+	return nil
 }

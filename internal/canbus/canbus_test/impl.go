@@ -28,6 +28,11 @@ func (cs *Canbusnativetest_Data) SetListenOnly(listenOnly bool) {
 	// do nothing, this is a test archive
 }
 
+func (cs *Canbusnativetest_Data) Init(meta any) error {
+	// not implemented for test
+	return nil
+}
+
 func (cs Canbusnativetest_Data) Bind(name string) error {
 
 	return nil

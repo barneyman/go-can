@@ -7,6 +7,7 @@ import (
 	"errors"
 	"log"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/go-daq/canbus"
@@ -17,6 +18,7 @@ type Canbusnativearchiver_Data struct {
 	handle            *os.File
 	encoder           *gob.Encoder
 	startAt, lastSend time.Time
+	dataDir           string
 }
 
 type TimeStampedFrame struct {
@@ -30,6 +32,21 @@ func New() (*Canbusnativearchiver_Data, error) {
 
 }
 
+func (cs *Canbusnativearchiver_Data) Init(meta any) error {
+	if path, ok := meta.(string); ok {
+		// see if it exists or we can create it
+		if _, err := os.Stat(path); os.IsNotExist(err) {
+			err := os.MkdirAll(path, 0755)
+			if err != nil {
+				return err
+			}
+		}
+		cs.dataDir = path
+		return nil
+	}
+	return errors.New("invalid meta for archiver")
+}
+
 func (cs *Canbusnativearchiver_Data) SetListenOnly(listenOnly bool) {
 	// do nothing, this is a write-only archive
 }
@@ -37,7 +54,8 @@ func (cs *Canbusnativearchiver_Data) SetListenOnly(listenOnly bool) {
 func (cs *Canbusnativearchiver_Data) BindDefault() error {
 
 	newuuid := uuid.New()
-	filename := "./data/" + newuuid.String() + ".can"
+	// robustly generate a unique filename within the data directory
+	filename := filepath.Join(cs.dataDir, newuuid.String()+".can")
 
 	log.Printf("Logging to %s\r", filename)
 

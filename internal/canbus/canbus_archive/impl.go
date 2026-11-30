@@ -34,6 +34,11 @@ func (cs *Canbusnativearchive_Data) SetListenOnly(listenOnly bool) {
 	// do nothing, this is a read-only archive
 }
 
+func (cs *Canbusnativearchive_Data) Init(meta any) error {
+	// not impl
+	return nil
+}
+
 func (cs *Canbusnativearchive_Data) BindDefault() error {
 
 	// get list of files from data and get the newest one

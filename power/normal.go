@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -45,5 +46,8 @@ func (rm NormalPower) Run(ctx context.Context, wg *sync.WaitGroup) {
 
 func (rm NormalPower) Close() error {
 	// any cleanup logic for normal power can go here
+	syscall.Sync()
+	syscall.Reboot(syscall.LINUX_REBOOT_CMD_POWER_OFF)
+
 	return nil
 }

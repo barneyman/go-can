@@ -47,7 +47,8 @@
                 "CANSRC": "vcan",
                 "LISTEN_ONLY": "YES",
                 "CANDEST": "archive",
-                "SHUTDOWN": "YES"
+                "SHUTDOWN": "YES",
+                "ARCHIVE_DIR": "${workspaceFolder}/data"
             }
         },
         {
@@ -57,10 +58,12 @@
             "mode": "auto",
             "program": "${workspaceFolder}",
             "env": {
-                "CANSRC": "vcan",
+                "CANSRC": "can",
                 "CANDEST": "archive",
+                "ARCHIVE_DIR": "${workspaceFolder}/data",
                 "LISTEN_ONLY": "YES",
                 "TIMEOUT": "30",
+                "POWER": "rpi"
             }
         }
     ]

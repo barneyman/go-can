@@ -9,6 +9,8 @@ install -D -m 0644 "$STAGE_DIR/files/etc/systemd/system/go-can.service" \
 	"$ROOTFS_DIR/etc/systemd/system/go-can.service"
 install -D -m 0644 "$STAGE_DIR/files/etc/systemd/system/go-can-canbus@.service" \
 	"$ROOTFS_DIR/etc/systemd/system/go-can-canbus@.service"
+install -D -m 0644 "$STAGE_DIR/files/etc/gocan/.env" \
+	"$ROOTFS_DIR/etc/gocan/.env"
 
 if ! chroot "$ROOTFS_DIR" getent passwd go-can >/dev/null; then
 	chroot "$ROOTFS_DIR" useradd --system --user-group \

@@ -31,6 +31,7 @@ const (
 )
 
 type CanbusHandler interface {
+	Init(meta any) error
 	BindDefault() error
 	SetListenOnly(bool)
 	Bind(string) error
@@ -88,7 +89,9 @@ func (cbm *CanbusMonitor) Init(srcType, dstType int, srcMeta, dstMeta any) error
 	if err != nil {
 		return err
 	}
-
+	if err := cbm.canbusdst.Init(dstMeta); err != nil {
+		return err
+	}
 	cbm.canbusdst.BindDefault()
 
 	return err
