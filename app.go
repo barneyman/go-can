@@ -66,6 +66,8 @@ func (app *App) Init() error {
 	}
 
 	switch namedSrc {
+	case "can":
+		fallthrough
 	case "native":
 		canbussrcType = canbus.CbmSrcNamedSource
 	case "archive":

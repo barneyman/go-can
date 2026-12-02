@@ -7,7 +7,6 @@ Type=oneshot
 ExecStart=/usr/sbin/ip link set %i type can bitrate 500000 listen-only on
 ExecStart=/usr/sbin/ip link set %i up
 RemainAfterExit=yes
-EnvironmentFile=/etc/gocan/.env
 
 [Install]
 WantedBy=multi-user.target

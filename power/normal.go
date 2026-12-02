@@ -4,7 +4,6 @@ import (
 	"context"
 	"log"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -13,6 +12,7 @@ type NormalPower struct {
 }
 
 func NewNormalPower() *NormalPower {
+	log.Print("Normal Power starting")
 	return &NormalPower{}
 }
 
@@ -45,9 +45,6 @@ func (rm NormalPower) Run(ctx context.Context, wg *sync.WaitGroup) {
 }
 
 func (rm NormalPower) Close() error {
-	// any cleanup logic for normal power can go here
-	syscall.Sync()
-	syscall.Reboot(syscall.LINUX_REBOOT_CMD_POWER_OFF)
-
+	log.Print("Normal Power closing")
 	return nil
 }

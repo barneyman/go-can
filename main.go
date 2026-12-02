@@ -4,6 +4,8 @@ import (
 	"encoding/gob"
 	"go-can/internal/canbus/canbus_archiver"
 	"log"
+	"os"
+	"time"
 
 	"github.com/go-daq/canbus"
 )
@@ -167,8 +169,19 @@ type shutdownRequest struct {
 
 func main() {
 
+	// Open or create the log file in append mode
+	file, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		panic(err)
+	}
+	defer file.Close()
+	log.SetOutput(file)
+
+	log.Println("Application starting")
+	startedAt := time.Now()
+
 	app := NewApp()
-	err := app.Init()
+	err = app.Init()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -178,256 +191,5 @@ func main() {
 		log.Fatal(err)
 	}
 
-	////
-
-	// canbus_exit_channel := make(chan string)
-
-	// var canbussrc, canbusdst odb_handler.CanbusHandler
-	// var err error
-
-	// // check what we're being asked for
-	// namedSrc := os.Getenv("CANSRC")
-	// namedDst := os.Getenv("CANDEST")
-	// listenOnly := false
-	// if os.Getenv("LISTEN_ONLY") != "" {
-	// 	listenOnly = true
-	// }
-
-	// // create a Timeout channel to send one tick after timeout
-	// // channel with a buffer of 1 to avoid blocking
-	// endTick := make(chan time.Time, 1)
-
-	// timeout := time.AfterFunc(15*time.Second, func() {
-	// 	endTick <- time.Now()
-	// })
-	// defer timeout.Stop()
-
-	// if listenOnly {
-	// 	log.Print("LISTEN_ONLY mode enabled")
-	// }
-
-	// switch namedSrc {
-	// case "native":
-	// 	canbussrc, err = canbus_native.New()
-	// case "archive":
-	// 	canbussrc, err = canbus_archive.New()
-	// case "test":
-	// 	canbussrc, err = canbus_test.New()
-	// case "vcan":
-	// 	canbussrc, err = canbus_native.NewVirtual()
-	// default:
-	// 	log.Fatal("no CANSRC requested")
-	// }
-
-	// if err != nil {
-	// 	log.Print(err.Error())
-	// }
-
-	// defer canbussrc.Close()
-
-	// canbussrc.SetListenOnly(listenOnly)
-
-	// switch namedDst {
-	// case "archive":
-	// 	canbusdst, err = canbus_archiver.New()
-	// case "null":
-	// 	canbusdst, err = canbus_null.New()
-	// default:
-	// 	log.Fatal("no CANDEST requseted")
-	// }
-
-	// if err != nil {
-	// 	log.Print(err.Error())
-	// }
-
-	// defer canbusdst.Close()
-
-	// // & because Recv receives a pointer
-	// go can_dump(canbussrc, canbusdst, !listenOnly, canbus_exit_channel)
-
-	// <-endTick
-
-	// // for {
-
-	// // }
-	// // // look after the power
-	// // err = handlePower(canbus_exit_channel)
-
-	// log.Print("main exiting")
-
-	// // if err != nil {
-	// // 	log.Print("handlePower error " + err.Error(d))d
-
-	// // }
-
-	// // otherwise shutdown
-	// if os.Getenv("SHUTDOWN") != "" {
-	// 	shutdown()
-	// }
-
+	log.Println("Application exiting, runtime:", time.Since(startedAt))
 }
-
-// func shutdown() {
-
-// 	cmd := exec.Command("sudo", "shutdown", "-h", "now")
-
-// 	// Run the command and capture any errors.
-// 	err := cmd.Run()
-// 	if err != nil {
-// 		log.Fatalf("Failed to execute shutdown command: %v", err)
-// 	}
-
-// }
-
-// func serialiseFrame(frame canbus.Frame) ([]byte, error) {
-
-// 	b := bytes.Buffer{}
-// 	e := gob.NewEncoder(&b)
-// 	err := e.Encode((frame))
-
-// 	return b.Bytes(), err
-
-// }
-
-// // func deserialiseFrame(sframe []byte) (canbus.Frame, error) {
-
-// // 	m := canbus.Frame{}
-// // 	d := gob.NewDecoder(bytes.NewReader(sframe))
-
-// // 	err := d.Decode(&m)
-
-// // 	return m, err
-
-// // }
-
-// func can_dump(canbusSrc, canbusDst odb_handler.CanbusHandler, sendPids bool, exit chan string) {
-
-// 	// vital thse are closed sanely
-// 	defer canbusSrc.Close()
-// 	defer canbusDst.Close()
-
-// 	err := canbusSrc.BindDefault()
-
-// 	if err != nil {
-// 		log.Fatal(err.Error())
-// 	}
-
-// 	err = canbusDst.BindDefault()
-// 	if err != nil {
-// 		log.Fatal(err.Error())
-// 	}
-
-// 	myPIDhandler := odb_handler.PIDHandler{CbHandler: canbusSrc, SendPids: sendPids}
-
-// 	readChan := make(chan canbus.Frame)
-// 	/*
-// 		// 2 len data bytes 1 mode 0xd vehicle rpm 5 bytes padding to 8
-// 		reqData := []byte{2, 1, 0xc, 0, 0, 0, 0, 0}
-
-// 		// 2 len data bytes 1 mode 0x2f fuel level 5 bytes padding to 8
-// 		// reqData = []byte{2, 1, 0xd, 0, 0, 0, 0, 0}
-
-// 		// response is
-// 		// [src ID 7e8] [len] [mode | 0x40] [pid] [result]
-
-// 		// RPM
-// 		request := canbus.Frame{ID: 0x7df, Data: reqData, Kind: canbus.SFF}
-
-// 		canbusSrc.Send(request)
-// 	*/
-
-// 	go func() {
-
-// 		for {
-// 			msg, err := canbusSrc.Recv()
-// 			if err != nil {
-// 				log.Print(err.Error())
-// 				if errors.Is(err, io.EOF) {
-// 					return
-// 				}
-
-// 			} else {
-// 				readChan <- msg
-// 			}
-// 		}
-// 	}()
-
-// 	log.Print("canbus main loop starting ...")
-
-// 	// important info
-// 	CriticalInfoRequestTicker := time.NewTicker(24 * time.Hour)
-// 	defer CriticalInfoRequestTicker.Stop()
-
-// 	// less important
-// 	LessCriticalInfoRequestTicker := time.NewTicker(24 * time.Hour)
-// 	defer LessCriticalInfoRequestTicker.Stop()
-
-// 	pidSupportedTicker := time.NewTicker(2 * time.Second)
-// 	defer pidSupportedTicker.Stop()
-
-// outerLoop:
-// 	for {
-// 		select {
-// 		case <-exit:
-// 			log.Print("can_dump exiting")
-// 			break outerLoop
-// 		case msg := <-readChan:
-
-// 			_, err := myPIDhandler.Parse(msg)
-
-// 			if err != nil {
-// 				log.Print(err.Error())
-// 				continue
-// 			}
-
-// 			// send it to the archiver
-// 			if canbusDst.Send(msg) == nil {
-// 				frameBytes, _ := serialiseFrame(msg)
-// 				log.Print(hex.EncodeToString(frameBytes))
-// 			}
-
-// 		case <-LessCriticalInfoRequestTicker.C:
-
-// 			myPIDhandler.GetFuelLevel()
-// 			myPIDhandler.GetEngineRuntimeS()
-
-// 		case <-CriticalInfoRequestTicker.C:
-// 			// send out requests
-// 			myPIDhandler.GetRPM()
-// 			myPIDhandler.GetSpeedKPH()
-// 			myPIDhandler.GetThrottlePos()
-
-// 		case <-pidSupportedTicker.C:
-
-// 			switch myPIDhandler.ScanStarted {
-
-// 			case odb_handler.NotStarted:
-// 				log.Printf("Starting PID Support Query")
-// 				// start the PID check
-// 				err = myPIDhandler.GetSupportedPID(0)
-
-// 				if err != nil {
-// 					log.Print(err.Error())
-// 				}
-// 			case odb_handler.Complete:
-// 				if myPIDhandler.SendPids {
-
-// 					log.Printf("Starting Data Query ticker")
-// 					CriticalInfoRequestTicker.Stop()
-// 					CriticalInfoRequestTicker = time.NewTicker(100 * time.Millisecond)
-
-// 					LessCriticalInfoRequestTicker.Stop()
-// 					LessCriticalInfoRequestTicker = time.NewTicker(1 * time.Minute)
-// 				}
-
-// 				myPIDhandler.ScanStarted = odb_handler.Closed
-
-// 			case odb_handler.Ongoing:
-// 				log.Print("PID Support Query still ongoing")
-
-// 			}
-
-// 		}
-// 	}
-
-// }

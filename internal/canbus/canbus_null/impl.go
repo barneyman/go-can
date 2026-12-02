@@ -14,6 +14,8 @@ type CanbusnullData struct {
 
 func New() (*CanbusnullData, error) {
 
+	log.Print("Canbus null starting")
+
 	cs := CanbusnullData{}
 
 	return &cs, nil

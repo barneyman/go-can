@@ -18,6 +18,8 @@ type CanbusnativeData struct {
 }
 
 func New() (*CanbusnativeData, error) {
+	log.Print("Canbus native starting")
+
 	sock, err := canbus.New()
 
 	cs := CanbusnativeData{sock: sock, listenOnly: false, bound: false}

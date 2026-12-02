@@ -27,6 +27,7 @@ type TimeStampedFrame struct {
 }
 
 func New() (*Canbusnativearchiver_Data, error) {
+	log.Print("Canbus native archiver starting")
 
 	return &Canbusnativearchiver_Data{}, nil
 
@@ -38,6 +39,7 @@ func (cs *Canbusnativearchiver_Data) Init(meta any) error {
 		if _, err := os.Stat(path); os.IsNotExist(err) {
 			err := os.MkdirAll(path, 0755)
 			if err != nil {
+				log.Printf("Failed to create data directory: %s", path)
 				return err
 			}
 		}

@@ -17,6 +17,13 @@ if ! chroot "$ROOTFS_DIR" getent passwd go-can >/dev/null; then
 		--home-dir /var/lib/go-can --create-home \
 		--shell /usr/sbin/nologin go-can
 fi
+
+if ! chroot "$ROOTFS_DIR" getent group gpio >/dev/null; then
+    chroot "$ROOTFS_DIR" groupadd --system gpio
+fi
+
+chroot "$ROOTFS_DIR" usermod --append --groups gpio go-can
+
 mkdir -p "$ROOTFS_DIR/var/lib/go-can/data"
 chroot "$ROOTFS_DIR" chown -R go-can:go-can /var/lib/go-can
 systemctl --root="$ROOTFS_DIR" enable go-can.service go-can-canbus@can0.service

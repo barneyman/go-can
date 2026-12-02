@@ -25,6 +25,7 @@ type Canbusnativearchive_Data struct {
 }
 
 func New() (*Canbusnativearchive_Data, error) {
+	log.Print("Canbus native archive reader starting")
 
 	return &Canbusnativearchive_Data{archiveIndex: 0, handle: nil, decoder: nil}, nil
 
