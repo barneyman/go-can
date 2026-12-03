@@ -4,7 +4,7 @@ Before=go-can.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/sbin/ip link set %i type can bitrate 500000 listen-only on
+ExecStart=/usr/sbin/ip link set %i type can bitrate 500000
 ExecStart=/usr/sbin/ip link set %i up
 RemainAfterExit=yes
 

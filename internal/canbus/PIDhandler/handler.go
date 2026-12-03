@@ -111,6 +111,34 @@ func (ph *PIDHandler) Run(ctx context.Context, wg *sync.WaitGroup) {
 		}
 
 		ph.scanStarted = Complete
+
+		countdown := time.NewTimer(1 * time.Second)
+		defer countdown.Stop()
+
+		// then do a regular set of questions
+		for running := true; running; {
+			select {
+			case <-ctx.Done():
+				running = false
+			case <-countdown.C:
+
+				for _, pid := range []int{PID_RPM, PID_SPEED_KPH} {
+					reqFrame, err := ph.GetOBD_PID_CurrentData(uint32(pid), []byte{})
+					if err != nil {
+						log.Printf("Error getting PID request frame for PID %d: %v", pid, err)
+						continue
+					}
+					if err := ph.cb.Send(reqFrame); err != nil {
+						log.Printf("Error sending PID request frame for PID %d: %v", pid, err)
+						continue
+					}
+					time.Sleep(100 * time.Millisecond)
+				}
+				countdown.Reset(1 * time.Second)
+
+			}
+		}
+
 	})
 
 	for running := true; running; {
@@ -211,12 +239,19 @@ func (ph PIDHandler) GetPIDRequest(ArbitrationID uint16, Service uint8, PID uint
 
 	log.Printf("Build PIDRequest: ArbitrationID: %x Service: %d PID: %x\r", ArbitrationID, Service, PID)
 
-	// check
-	if ph.suppportedPIDs[PID] != Supported {
-		return canbus.Frame{}, errors.New("unsupported pid")
+	//
+	if PID%16 != 0 {
+		// check
+		if ph.suppportedPIDs[PID] != Supported {
+			return canbus.Frame{}, errors.New("unsupported pid")
+		}
 	}
 
-	frameData := []byte{byte(Service), byte(PID)}
+	frameData := []byte{
+		byte(2 + len(reqData)),
+		byte(Service),
+		byte(PID),
+	}
 	frameData = append(frameData, reqData...)
 
 	// pad out to 8
