@@ -65,6 +65,8 @@ jobs:
           path: ${{ steps.image.outputs.image-path }}
           if-no-files-found: error
           retention-days: 7
+          archive: false
+
 
 
       - name: Extract and upload pi-gen build logs on failure 
